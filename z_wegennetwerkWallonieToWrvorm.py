@@ -239,6 +239,7 @@ def to_wr(in_wegsegmenten, f_wegsegmenten, template, templates_tables, bron):
 
     print(templates_tables)
     for table in templates_tables:
+        print(f"create table {os.path.basename(table.split('_')[0])}{bron} based on template {table}")
         arcpy.CreateTable_management(
             out_path=arcpy.env.workspace,
             out_name=f"{os.path.basename(table.split('_')[0])}{bron}",

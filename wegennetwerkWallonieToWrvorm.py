@@ -242,7 +242,7 @@ def to_wr(in_wegsegmenten, f_wegsegmenten, template, templates_tables, bron):
     for table in templates_tables:
         arcpy.CreateTable_management(
             out_path=arcpy.env.workspace,
-            out_name=f"{os.path.basename(table.split('_')[0])}{bron}",
+            out_name=f"{os.path.basename(table).split('_')[0]}{bron}",
             template=table
         )
 
@@ -293,13 +293,21 @@ def to_wr(in_wegsegmenten, f_wegsegmenten, template, templates_tables, bron):
                     row_new = weg.export_wegsegment_as_list()
                     ic_wegsegment.insertRow(row_new)
                     row_nationweg = weg.export_nationweg_as_list()
-                    row_genumweg = weg.export_genummerdeweg_as_list()
                     row_rijstroken = weg.export_rijstroken_as_list()
                     row_wegbreedte = weg.export_wegbreedte_as_list()
                     row_wegverharding = weg.export_wegverharding_as_list()
+                    # meerdere genummerde wegen per segment mogelijk
+                    rows_attgenumweg = []
+                    if hasattr(weg, "export_genummerdeweg_rows"):
+                        rows_attgenumweg = weg.export_genummerdeweg_rows() or []
+                    # row_genumweg = weg.export_genummerdeweg_as_list()
                     if row_nationweg[2] is not None:
                         ic_nationaleweg.insertRow(row_nationweg)
-                        ic_genummerdeweg.insertRow(row_genumweg)
+                    if len(rows_attgenumweg) > 0:
+                        for attgenumweg in rows_attgenumweg:
+                            if attgenumweg[1] == "NoneNone0":
+                                print("stop")
+                            ic_genummerdeweg.insertRow(attgenumweg)
                     ic_rijstroken.insertRow(row_rijstroken)
                     ic_wegbreedte.insertRow(row_wegbreedte)
                     ic_wegverharding.insertRow(row_wegverharding)

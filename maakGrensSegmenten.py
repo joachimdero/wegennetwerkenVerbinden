@@ -1,10 +1,11 @@
 import os.path
 import arcpy
 from datetime import datetime
-import z_wegennetwerkWallonieToWrvorm as wegennetwerkWallonieToWrvorm
+import grenssegmentenToWrvorm
+import wegennetwerkWallonieToWrvorm
 
 
-def maak_grensverbinding(wegknopen_wr, wegknopen_wallonie, wegknopen_brussel, gewestgrens_lijn):
+def maak_grensverbinding(wegknopen_wr, wegknopen_wallonie, wegknopen_brussel, gewestgrens_lijn, ws):
     arcpy.AddMessage(f"{tijd} -maak_grensverbinding:input{wegknopen_wr, wegknopen_wallonie, gewestgrens_lijn}")
     knooplayers = []
     for wegknopen in (wegknopen_wr, wegknopen_wallonie, wegknopen_brussel):
@@ -78,9 +79,9 @@ def maak_grensverbinding(wegknopen_wr, wegknopen_wallonie, wegknopen_brussel, ge
 
 # -----------------------------------
 # PAS PATH AAN INDIEN JE IN EEN ANDERE OMGEVING WERKT
-arcpy.env.workspace = r"C:\GoogleSharedDrives\Team GIS\Projecten\WRapp\wegennetten verbinden\Wegennetten verbinden luc.gdb"
+arcpy.env.workspace = r"C:\Users\derojp\Vlaamse overheid - Office 365\TeamAIM-BIM - Team_AssetBeheer_projecten\WRapp\wegennetten verbinden\Wegennetten verbinden luc.gdb"
 # PAS PATH AAN INDIEN JE IN EEN ANDERE OMGEVING WERKT
-ws_templates = r"C:\GoogleSharedDrives\Team GIS\Projecten\WRapp\wegennetten verbinden\wegennettenVerbindenTemplates.gdb"
+ws_templates = r"C:\Users\derojp\Vlaamse overheid - Office 365\TeamAIM-BIM - Team_AssetBeheer_projecten\WRapp\wegennetten verbinden\wegennettenVerbindenTemplates.gdb"
 arcpy.env.overwriteOutput = True
 tijd = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 wegknopen_wr = "wegknoopVLAwerk"
@@ -101,6 +102,7 @@ templates_tables = [
     os.path.join(ws_templates, "RltOgkruising_template")
 ]
 if __name__ == '__main__':
+    print(f"fc in {arcpy.env.workspace}: {arcpy.ListFeatureClasses()}")
     wegknopenWAL_selectie = "wegknopenWAL_selectie"
     arcpy.MakeFeatureLayer_management(
         in_features=wegknopen_wallonie,
@@ -110,10 +112,11 @@ if __name__ == '__main__':
         wegknopen_wr=wegknopen_wr,
         wegknopen_wallonie=wegknopenWAL_selectie,
         wegknopen_brussel=wegknopen_bru,
-        gewestgrens_lijn=gewestgrens_lijn
+        gewestgrens_lijn=gewestgrens_lijn,
+        ws=arcpy.env.workspace
     )
 
-    wegsegmenten_grens = wegennetwerkWallonieToWrvorm.to_wr(
+    wegsegmenten_grens = grenssegmentenToWrvorm.to_wr(
         in_wegsegmenten=near_segment,
         f_wegsegmenten=["SHAPE@"],
         template=template_wegsegmenten,
